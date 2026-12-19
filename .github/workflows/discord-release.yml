@@ -1,0 +1,146 @@
+name: Announce AezCore Forever on Discord
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      retry_tag:
+        description: "Leave blank to preview. Only enter an exact tag to retry a missing Discord announcement."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    if: >-
+      github.repository == 'Aezaris/AezCoreForever' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (!github.event.release.draft && !github.event.release.prerelease))
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    concurrency:
+      group: discord-app-${{ github.event.release.tag_name || inputs.retry_tag || github.run_id }}
+      cancel-in-progress: false
+    steps:
+      - name: Validate release and announce published updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK: ${{ secrets.AEZCORE_DISCORD_WEBHOOK }}
+          DISCORD_CHANNEL: ${{ secrets.AEZCORE_DISCORD_CHANNEL }}
+        shell: python
+        run: |
+          import http.client
+          import json
+          import os
+          import re
+          import time
+
+          REPO = "Aezaris/AezCoreForever"
+          ASSET = "AezCoreForever.exe"
+          TAG = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+
+          def request(host, path, payload=None):
+              # No redirects or response bodies in logs. Only GitHub receives its token.
+              headers = {"User-Agent": "AezCore-Forever-Releases/1.0"}
+              if host == "api.github.com":
+                  headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+                  headers["Accept"] = "application/vnd.github+json"
+              data = None
+              if payload is not None:
+                  data = json.dumps(payload).encode()
+                  headers["Content-Type"] = "application/json"
+              for attempt in range(3):
+                  connection = http.client.HTTPSConnection(host, timeout=15)
+                  try:
+                      connection.request("POST" if data else "GET", path, data, headers)
+                      response = connection.getresponse()
+                      if response.status == 200:
+                          return json.loads(response.read())
+                      # Only retry an explicit throttle or an unavailable read.
+                      if response.status == 429 or (data is None and response.status in (404, 502, 503, 504)):
+                          delay = response.getheader("Retry-After", "5")
+                          if attempt < 2 and delay.isdigit() and int(delay) <= 30:
+                              time.sleep(max(1, int(delay)))
+                              continue
+                      raise SystemExit(f"{host} returned HTTP {response.status}. Check the channel before retrying.")
+                  except (OSError, http.client.HTTPException, ValueError):
+                      raise SystemExit(f"Could not confirm the response from {host}. Check the channel before retrying.") from None
+                  finally:
+                      connection.close()
+
+          def selected_release(event, kind):
+              if event["repository"]["id"] != 1502688687 or event["repository"]["full_name"] != REPO:
+                  raise SystemExit("Unexpected repository.")
+              if kind == "release" and event.get("action") == "published":
+                  release = event["release"]
+                  tag = release["tag_name"]
+                  endpoint = str(int(release["id"]))
+              elif kind == "workflow_dispatch":
+                  tag = ((event.get("inputs") or {}).get("retry_tag") or "").strip()
+                  endpoint = "tags/" + tag if tag else "latest"
+              else:
+                  raise SystemExit("Unexpected event.")
+              if tag and not re.fullmatch(TAG, tag):
+                  raise SystemExit("Expected a stable vX.Y.Z release tag.")
+              current = request("api.github.com", f"/repos/{REPO}/releases/{endpoint}")
+              if tag and current["tag_name"] != tag:
+                  raise SystemExit("Release tag changed.")
+              # A re-run can validate the setup but must never duplicate an announcement.
+              send = bool(tag) and os.environ["GITHUB_RUN_ATTEMPT"] == "1"
+              return current, send
+
+          def message(release):
+              tag = release["tag_name"]
+              if release["draft"] or release["prerelease"] or not re.fullmatch(TAG, tag):
+                  raise SystemExit("Expected a published stable app release.")
+              page = f"https://github.com/{REPO}/releases/tag/{tag}"
+              url = f"https://github.com/{REPO}/releases/download/{tag}/{ASSET}"
+              assets = [a for a in release["assets"] if a["name"] == ASSET and a["state"] == "uploaded"]
+              if len(assets) != 1 or assets[0]["size"] <= 0 or assets[0]["browser_download_url"] != url:
+                  raise SystemExit("Missing or unexpected AezCoreForever.exe download.")
+              notes = re.sub(r"<!--.*?-->", "", release.get("body") or "", flags=re.S).strip()
+              if not notes or "<!--" in notes or re.search(r"discord(?:app)?\.com/api/(?:v\d+/)?webhooks/", notes, re.I):
+                  raise SystemExit("Check the public release notes before announcing.")
+              encoded = notes.encode("utf-16-le")
+              if len(encoded) > 8192:
+                  notes = encoded[:7800].decode("utf-16-le", "ignore").rstrip() + f"…\n\n[Full release notes]({page})"
+              card = {
+                  "title": "AezCore Forever  |  " + tag,
+                  "url": page,
+                  "description": notes,
+                  "color": 0x63E9F3,
+                  "fields": [{"name": "Download for Windows", "value": f"[{ASSET}]({url})"}],
+                  "footer": {"text": "AezCore  |  WoW Forever"},
+              }
+              return {"username": "AezCore", "allowed_mentions": {"parse": []}, "embeds": [card]}
+
+          def main():
+              with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as stream:
+                  event = json.load(stream)
+              release, send = selected_release(event, os.environ["GITHUB_EVENT_NAME"])
+              payload = message(release)
+              webhook = re.fullmatch(r"https://discord\.com/api/(?:v\d+/)?webhooks/([0-9]{15,22})/([A-Za-z0-9._-]{40,200})",
+                                     os.environ["DISCORD_WEBHOOK"])
+              channel = os.environ["DISCORD_CHANNEL"]
+              if not webhook or not re.fullmatch("[0-9]{15,22}", channel):
+                  raise SystemExit("Check the Discord Actions secrets.")
+              path = "/api/v10/webhooks/" + "/".join(webhook.groups())
+              destination = request("discord.com", path)
+              if (destination.get("type") != 1 or destination.get("id") != webhook[1]
+                      or destination.get("channel_id") != channel):
+                  raise SystemExit("Discord destination changed. No announcement sent.")
+              print("Verified app release", release["tag_name"], "and Discord destination.")
+              if not send:
+                  print("Preview only. No Discord message sent.")
+                  return
+              post = request("discord.com", path + "?wait=true", payload)
+              if (post.get("webhook_id") != webhook[1] or post.get("channel_id") != channel
+                      or not post.get("id") or not post.get("embeds")):
+                  raise SystemExit("Could not confirm delivery. Check Discord before retrying.")
+              print("Discord announcement confirmed.")
+
+          if __name__ == "__main__":
+              main()
