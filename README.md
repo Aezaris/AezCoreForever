@@ -5,13 +5,15 @@ A Windows app from **AezCore** for managing [CraftTrace](https://github.com/Aeza
 ## Get started
 
 1. [Download AezCoreForever.exe](https://github.com/Aezaris/AezCoreForever/releases/latest/download/AezCoreForever.exe) from the latest release. Keep it in a writable folder outside the game.
-2. Open the app. In **Settings**, check that your game folder ends in `_forever_\Interface\AddOns`. Leave GitHub updates enabled. No GitHub account is needed.
-3. Choose **Install**, **Update** or **Update all**. Review the versions and confirm. Type `/reload` in game after updating.
+2. Open the app. It looks for WoW Forever automatically. If prompted, select your World of Warcraft folder or its `_forever_\Interface\AddOns` folder. No GitHub account is needed.
+3. Choose **Install**, **Update** or **Update all addons**. Review the versions and confirm. WoW can stay open. Type `/reload` in game when the update finishes.
 
 ## Stay current
 
-Select **Release notes** to review changes. Press **F5** to check GitHub now. Use the app status beside **Settings** to review a desktop update and choose **Update and restart**.
+Select **Release notes** to see what changed. Press **F5** to check for updates. If an addon fails to install, choose **Retry failed** to retry only the affected addons.
 
-Minimize to the system tray for notifications. You can also enable **Start with Windows in the system tray** in Settings. Closing the window exits the app.
+App updates are separate. When one is available, select the button beside **Settings** and choose **Update and restart**.
+
+Closing the window keeps AezCore Forever running in the system tray by default. To quit, right-click the gold A and choose **Exit**. Open **Settings** to change this behavior, start with Windows or manage update notifications.
 
 [Release history](https://github.com/Aezaris/AezCoreForever/releases) · [Report an issue](https://github.com/Aezaris/AezCoreForever/issues)
