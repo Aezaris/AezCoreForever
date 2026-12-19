@@ -6,12 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       retry_tag:
-        description: "Leave blank to preview. Only enter an exact tag to retry a missing Discord announcement."
+        description: "Leave blank to preview. Enter the latest stable tag to recover a missing post or retry cleanup."
         required: false
         type: string
 
 permissions:
   contents: read
+  statuses: write
 
 jobs:
   announce:
@@ -22,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     concurrency:
-      group: discord-app-${{ github.event.release.tag_name || inputs.retry_tag || github.run_id }}
+      group: discord-app-announcements
       cancel-in-progress: false
     steps:
       - name: Validate release and announce published updates
@@ -30,8 +31,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DISCORD_WEBHOOK: ${{ secrets.AEZCORE_DISCORD_WEBHOOK }}
           DISCORD_CHANNEL: ${{ secrets.AEZCORE_DISCORD_CHANNEL }}
-        shell: python
+          INITIAL_POSTS: ${{ secrets.AEZCORE_DISCORD_INITIAL_POSTS }}
+        shell: /usr/bin/python3 {0}
         run: |
+          import base64
+          import hashlib
           import http.client
           import json
           import os
@@ -42,25 +46,32 @@ jobs:
           ASSET = "AezCoreForever.exe"
           TAG = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 
-          def request(host, path, payload=None):
+          def request(host, path, payload=None, *, delete=False, missing_ok=False):
               # No redirects or response bodies in logs. Only GitHub receives its token.
               headers = {"User-Agent": "AezCore-Forever-Releases/1.0"}
               if host == "api.github.com":
                   headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
                   headers["Accept"] = "application/vnd.github+json"
               data = None
+              if delete and (host != "discord.com" or payload is not None or not re.fullmatch(
+                      r"/api/v10/webhooks/[0-9]{15,22}/[A-Za-z0-9._-]{40,200}/messages/[0-9]{15,22}", path)):
+                  raise SystemExit("Expected one specific Discord webhook message.")
               if payload is not None:
                   data = json.dumps(payload).encode()
                   headers["Content-Type"] = "application/json"
               for attempt in range(3):
                   connection = http.client.HTTPSConnection(host, timeout=15)
                   try:
-                      connection.request("POST" if data else "GET", path, data, headers)
+                      connection.request("DELETE" if delete else "POST" if data else "GET", path, data, headers)
                       response = connection.getresponse()
-                      if response.status == 200:
+                      if delete and response.status == 204:
+                          return
+                      if missing_ok and response.status == 404 and json.loads(response.read()).get("code") == 10008:
+                          return None
+                      if not delete and response.status in (200, 201):
                           return json.loads(response.read())
                       # Only retry an explicit throttle or an unavailable read.
-                      if response.status == 429 or (data is None and response.status in (404, 502, 503, 504)):
+                      if response.status == 429 or (not delete and data is None and response.status in (404, 502, 503, 504)):
                           delay = response.getheader("Retry-After", "5")
                           if attempt < 2 and delay.isdigit() and int(delay) <= 30:
                               time.sleep(max(1, int(delay)))
@@ -117,6 +128,143 @@ jobs:
               }
               return {"username": "AezCore", "allowed_mentions": {"parse": []}, "embeds": [card]}
 
+          def version(tag):
+              if not re.fullmatch(TAG, tag):
+                  raise SystemExit("Invalid release tag in announcement history.")
+              return tuple(map(int, tag[1:].split(".")))
+
+          class Receipts:
+              # Use the first workflow commit as a stable address across different release tags.
+              # Status descriptions are public, so encrypt and authenticate IDs before saving.
+              anchor = "215dacf6e4a68db9af5d3da4e0c998a93085c687"
+
+              def __init__(self, path, channel):
+                  from cryptography.fernet import Fernet
+                  self.route = path.split("/")[-2] + "/" + channel
+                  key = hashlib.sha256(("AezCore receipt\n" + channel + path).encode()).digest()
+                  self.context = "aezcore/discord-" + hashlib.sha256(key).hexdigest()[:16]
+                  self.cipher = Fernet(base64.urlsafe_b64encode(key))
+
+              def load(self):
+                  rows = request("api.github.com", f"/repos/{REPO}/commits/{self.anchor}/statuses?per_page=100")
+                  posts = {}
+                  for row in rows:
+                      if row["context"] != self.context:
+                          continue
+                      try:
+                          state, tag, mid = self.cipher.decrypt(row["description"].encode()).decode().split()
+                      except Exception:
+                          raise SystemExit("Could not verify the saved Discord receipt.") from None
+                      if state not in ("posted", "done") or not re.fullmatch(r"[0-9]{15,22}", mid):
+                          raise SystemExit("Invalid announcement receipt.")
+                      version(tag)
+                      posts.setdefault(tag, mid)
+                      if state == "done":
+                          return posts
+                  if len(rows) >= 100:
+                      raise SystemExit("Announcement history needs review.")
+                  seed = json.loads(os.environ.get("INITIAL_POSTS") or "{}")
+                  if seed.get("route") == self.route:
+                      for tag, mid in seed["posts"].items():
+                          version(tag)
+                          if not re.fullmatch(r"[0-9]{15,22}", mid):
+                              raise SystemExit("Invalid initial announcement ID.")
+                          posts.setdefault(tag, mid)
+                  return posts
+
+              def encode(self, state, tag, mid):
+                  plain = f"{state} {tag} {mid}".encode()
+                  sealed = self.cipher.encrypt(plain)
+                  if len(sealed) > 140 or self.cipher.decrypt(sealed) != plain:
+                      raise SystemExit("Cannot store an encrypted receipt for this tag.")
+                  return sealed.decode()
+
+              def save(self, state, tag, mid):
+                  receipt = self.encode(state, tag, mid)
+                  result = request("api.github.com", f"/repos/{REPO}/statuses/{self.anchor}",
+                                   {"state": "success", "context": self.context, "description": receipt})
+                  if result.get("description") != receipt or result.get("context") != self.context:
+                      raise SystemExit("Could not save delivery. Check Discord before retrying.")
+
+          def matches(post, hook, channel, mid, expected):
+              if (not post or post.get("channel_id") != channel or post.get("webhook_id") != hook
+                      or post.get("id") != mid or post.get("content") or post.get("attachments")
+                      or post.get("edited_timestamp") or len(post.get("embeds", [])) != 1):
+                  return False
+              card = post["embeds"][0]
+              target = expected["embeds"][0]
+              if any(card.get(key) != target[key] for key in ("title", "url", "description", "color")):
+                  return False
+              fields = card.get("fields", [])
+              return (len(fields) == 1 and all(fields[0].get(k) == v for k, v in target["fields"][0].items())
+                      and card.get("footer", {}).get("text") == target["footer"]["text"])
+
+          def announce(path, hook, channel, release, payload, send, receipts):
+              tag = release["tag_name"]
+              receipts.encode("posted", tag, "9" * 22)
+              posts = receipts.load()
+              if any(version(old) > version(tag) for old in posts):
+                  raise SystemExit("A newer announcement is already recorded.")
+              if send:
+                  latest = request("api.github.com", f"/repos/{REPO}/releases/latest")
+                  if latest["id"] != release["id"] or message(latest) != payload:
+                      raise SystemExit("Only the current stable release can be announced.")
+
+              def read(mid):
+                  return request("discord.com", path + "/messages/" + mid, missing_ok=True)
+
+              mid = posts.get(tag)
+              existing = read(mid) if mid else None
+              if existing is not None and not matches(existing, hook, channel, mid, payload):
+                  raise SystemExit("The recorded announcement differs from the release. Check Discord.")
+              if existing is not None:
+                  print("Verified recorded announcement", tag)
+              if send and existing is None:
+                  post = request("discord.com", path + "?wait=true", payload)
+                  mid = post.get("id", "")
+                  if not re.fullmatch("[0-9]{15,22}", mid) or not matches(post, hook, channel, mid, payload):
+                      raise SystemExit("Could not confirm delivery. Check Discord before retrying.")
+                  receipts.save("posted", tag, mid)
+              elif not send and mid and existing is None:
+                  raise SystemExit("The recorded latest post is missing.")
+
+              def verify_new():
+                  if not matches(read(mid), hook, channel, mid, payload):
+                      raise SystemExit("Replacement announcement unavailable. Keeping previous posts.")
+
+              if send:
+                  time.sleep(15)
+                  verify_new()
+                  print("Discord announcement confirmed.")
+              for old, old_id in posts.items():
+                  if old == tag:
+                      continue
+                  previous = read(old_id)
+                  if previous is None:
+                      continue
+                  if previous.get("pinned") is not False or previous.get("edited_timestamp"):
+                      print("Kept pinned or edited announcement", old)
+                      continue
+                  prior = request("api.github.com", f"/repos/{REPO}/releases/tags/{old}")
+                  if prior["tag_name"] != old or not matches(previous, hook, channel, old_id, message(prior)):
+                      print("Kept unrecognized announcement", old)
+                      continue
+                  print("Verified previous app announcement", old)
+                  if send and int(old_id) < int(mid):
+                      # Do not remove a message pinned or edited during the GitHub lookup.
+                      previous = read(old_id)
+                      if (not previous or previous.get("pinned") is not False
+                              or not matches(previous, hook, channel, old_id, message(prior))):
+                          print("Kept changed announcement", old)
+                          continue
+                      verify_new()
+                      request("discord.com", path + "/messages/" + old_id, delete=True)
+                      print("Removed superseded announcement", old)
+              if send:
+                  receipts.save("done", tag, mid)
+              else:
+                  print("Preview only. No Discord messages sent or deleted.")
+
           def main():
               with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as stream:
                   event = json.load(stream)
@@ -133,14 +281,7 @@ jobs:
                       or destination.get("channel_id") != channel):
                   raise SystemExit("Discord destination changed. No announcement sent.")
               print("Verified app release", release["tag_name"], "and Discord destination.")
-              if not send:
-                  print("Preview only. No Discord message sent.")
-                  return
-              post = request("discord.com", path + "?wait=true", payload)
-              if (post.get("webhook_id") != webhook[1] or post.get("channel_id") != channel
-                      or not post.get("id") or not post.get("embeds")):
-                  raise SystemExit("Could not confirm delivery. Check Discord before retrying.")
-              print("Discord announcement confirmed.")
+              announce(path, webhook[1], channel, release, payload, send, Receipts(path, channel))
 
           if __name__ == "__main__":
               main()
