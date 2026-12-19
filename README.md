@@ -1,6 +1,6 @@
 # AezCore Forever
 
-A Windows app from **AezCore** for managing [CraftTrace](https://github.com/Aezaris/CraftTrace) and [HitTrace](https://github.com/Aezaris/HitTrace) in World of Warcraft Forever.
+A Windows app from **AezCore** for managing [CraftTrace](https://github.com/Aezaris/CraftTrace), [HitTrace](https://github.com/Aezaris/HitTrace) and [WarriorTrace](https://github.com/Aezaris/WarriorTrace) in World of Warcraft Forever.
 
 ## Get started
 
