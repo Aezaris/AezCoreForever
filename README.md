@@ -31,6 +31,8 @@ Clear **Include the LFGTrace BiS developer marker** before confirming to skip it
 
 ## Stay current
 
+Version 1.8.1 checks the app and all five addons together using one public file. No GitHub account is required. If checks pause, the dashboard shows the last saved versions and release notes when available. Leave the app running in the tray and it will check again at the end of the countdown. Installation waits for a fresh check.
+
 Select **Release notes** to see what changed. Press **F5** to check for updates. If an addon fails to install, choose **Retry failed** to retry only the affected addons.
 
 App updates are separate. When one is available, select the button beside **Settings** and choose **Update and restart**.
