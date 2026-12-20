@@ -1,6 +1,6 @@
 # AezCore Forever
 
-A Windows app from **AezCore** for managing [CraftTrace](https://github.com/Aezaris/CraftTrace), [HitTrace](https://github.com/Aezaris/HitTrace), [LFGTrace](https://github.com/Aezaris/LFGTrace), [TrinketTrace](https://github.com/Aezaris/TrinketTrace) and [WarriorTrace](https://github.com/Aezaris/WarriorTrace) in World of Warcraft Forever.
+A Windows app from **AezCore** for managing [CraftTrace](https://github.com/Aezaris/CraftTrace), [HitTrace](https://github.com/Aezaris/HitTrace), [LFGTrace](https://github.com/Aezaris/LFGTrace) and [TrinketTrace](https://github.com/Aezaris/TrinketTrace) in World of Warcraft Forever.
 
 ## Get started
 
@@ -31,7 +31,9 @@ Clear **Include the LFGTrace BiS developer marker** before confirming to skip it
 
 ## Stay current
 
-Version 1.8.1 checks the app and all five addons together using one public file. No GitHub account is required. If checks pause, the dashboard shows the last saved versions and release notes when available. Leave the app running in the tray and it will check again at the end of the countdown. Installation waits for a fresh check.
+If an earlier version keeps showing **Update checks paused**, exit from the system tray. [Download the latest app](https://github.com/Aezaris/AezCoreForever/releases/latest/download/AezCoreForever.exe), replace the executable in its existing location and reopen it. Your addons and settings stay in place.
+
+Version 1.8.2 checks the app and all four addons together using one public file. No GitHub account is required. If checks pause, the dashboard shows the last saved versions and release notes when available. Leave the app running in the tray and it will check again at the end of the countdown. Installation waits for a fresh check.
 
 Select **Release notes** to see what changed. Press **F5** to check for updates. If an addon fails to install, choose **Retry failed** to retry only the affected addons.
 
