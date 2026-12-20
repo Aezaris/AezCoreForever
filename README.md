@@ -8,7 +8,15 @@ A Windows app from **AezCore** for managing [CraftTrace](https://github.com/Aeza
 2. Open the app. It looks for WoW Forever automatically. If prompted, select your World of Warcraft folder or its `_forever_\Interface\AddOns` folder. No GitHub account is needed.
 3. Choose **Install**, **Update** or **Update all addons**. Review the versions and confirm. WoW can stay open. Type `/reload` in game when the update finishes.
 
-Open LFGTrace with `/lfgt` and TrinketTrace with `/tt`. AezCore Forever installs LFGTrace without the optional BiS developer marker and leaves any existing copy in place. See the [LFGTrace guide](https://github.com/Aezaris/LFGTrace#optional-preset-comparisons) for preset comparisons.
+Open LFGTrace with `/lfgt` and TrinketTrace with `/tt`.
+
+## LFGTrace and Forever Leveling BiS
+
+AezCore Forever 1.6.3 includes the optional developer marker by default when you first install LFGTrace. Install Forever Leveling BiS separately to enable BiS progress, dungeon data and loot comparisons.
+
+**The presence of the `ForeverLevelingBiS_Dev` folder exposes Forever Leveling BiS development functions to all addons, even if unchecked in WoW.** The marker contains a single manifest with no executable code.
+
+Clear **Include the LFGTrace BiS developer marker** before confirming to skip it. If you change your mind, choose **Add BiS** beside an up-to-date LFGTrace or select the checkbox during an update. Existing companion folders stay untouched. See the [LFGTrace guide](https://github.com/Aezaris/LFGTrace#optional-preset-comparisons) for manual installation and removal.
 
 ## Stay current
 
