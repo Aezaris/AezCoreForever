@@ -10,9 +10,20 @@ A Windows app from **AezCore** for managing [CraftTrace](https://github.com/Aeza
 
 Open LFGTrace with `/lfgt` and TrinketTrace with `/tt`.
 
+## Optional LFGTrace gear reports
+
+With AezCore Forever 1.8.0 and LFGTrace 0.11.0, you can see published equipment, talents and profile age beside the player list. Both options below start off and work independently.
+
+- **One-click overlay** — Enable **One-click Gear report overlay** in the app and **One-click Gear report** in LFGTrace Settings. Leave the app in the tray and run WoW in windowed or borderless mode. Choose a player in Finder or Whispers and click **Gear report**. Close the report before changing players or tabs.
+- **Clipboard import** — Enable **LFGTrace Armory clipboard import** in the app. Shift-click **Gear report** and press Ctrl+C. When the report is ready, press Ctrl+V in the same WoW field to import it for Compare. Clipboard history or sync may retain the copied data.
+
+**Each overlay request saves a full JPEG screenshot, including visible chat, in your Forever Screenshots folder.** The app checks new screenshots locally for requests. Screenshots stay on your PC. The app sends the requested character name and region to Blizzard’s public Forever Armory and retrieves icons for the overlay.
+
+Supported Forever Leveling BiS 1.20.0 files provide item levels and benchmark estimates from base gear. Published gear can be outdated and the talent profile is inferred. Check live gear in Party after inviting.
+
 ## LFGTrace and Forever Leveling BiS
 
-AezCore Forever 1.6.3 includes the optional developer marker by default when you first install LFGTrace. Install Forever Leveling BiS separately to enable BiS progress, dungeon data and loot comparisons.
+AezCore Forever includes the optional developer marker by default when you first install LFGTrace. Install Forever Leveling BiS separately to enable BiS progress, dungeon data and loot comparisons.
 
 **The presence of the `ForeverLevelingBiS_Dev` folder exposes Forever Leveling BiS development functions to all addons, even if unchecked in WoW.** The marker contains a single manifest with no executable code.
 
