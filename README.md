@@ -1,6 +1,10 @@
 # AezCore Forever
 
-A Windows app from **AezCore** for managing [CraftTrace](https://github.com/Aezaris/CraftTrace), [HitTrace](https://github.com/Aezaris/HitTrace), [LFGTrace](https://github.com/Aezaris/LFGTrace) and [TrinketTrace](https://github.com/Aezaris/TrinketTrace) in World of Warcraft Forever.
+A Windows app from **AezCore** for managing [AltTrace](https://github.com/Aezaris/AltTrace), [HitTrace](https://github.com/Aezaris/HitTrace), [LFGTrace](https://github.com/Aezaris/LFGTrace) and [TrinketTrace](https://github.com/Aezaris/TrinketTrace) in World of Warcraft Forever.
+
+## Moving from CraftTrace
+
+Update AezCore Forever to 1.9.0 or later. Choose **Upgrade** beside AltTrace to keep your timers and preferences. Only the old CraftTrace manifest is replaced with a data-only importer. If you already have both trackers, choose **Migrate**. New users can select **Install**. Type `/reload` in-game, then use `/at rested` or `/at craft`. WoW can stay open.
 
 ## Get started
 
@@ -19,7 +23,7 @@ With AezCore Forever 1.8.0 and LFGTrace 0.11.0, you can see published equipment,
 
 **Each overlay request saves a full JPEG screenshot, including visible chat, in your Forever Screenshots folder.** The app checks new screenshots locally for requests. Screenshots stay on your PC. The app sends the requested character name and region to Blizzard’s public Forever Armory and retrieves icons for the overlay.
 
-Supported Forever Leveling BiS 1.20.0 files provide item levels and benchmark estimates from base gear. Published gear can be outdated and the talent profile is inferred. Check live gear in Party after inviting.
+[Verified Forever Leveling BiS releases](BiS.md) provide item levels and benchmark estimates from base gear. Published gear can be outdated and the talent profile is inferred. Check live gear in Party after inviting.
 
 ## LFGTrace and Forever Leveling BiS
 
