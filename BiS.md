@@ -1,14 +1,13 @@
-# Forever Leveling BiS compatibility
+# Aez BiS compatibility
 
-Signed list revision 1.
+Dungeon Trace includes Aez BiS. Party inspections and loot comparisons work in-game. For desktop gear scores, update [AezCore Forever](https://github.com/Aezaris/AezCoreForever/releases/latest) first, then update [Dungeon Trace](https://github.com/Aezaris/DungeonTrace/releases/latest).
 
-BiS release | Desktop scoring | Minimum AezCore Forever | Minimum Dungeon Trace
+Aez BiS | Desktop scoring | Minimum AezCore Forever | Minimum Dungeon Trace
 ---|---|---|---
-[1.22.0](https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10511712) | Supported | 1.9.0 | 0.15.5
-[1.20.0](https://www.curseforge.com/wow/addons/forever-leveling-bis/files/10430210) | Supported | 1.9.0 | 0.15.5
+1.0 | Supported | 2.2.0 | 1.3.0
 
-Install Forever Leveling BiS separately. The desktop app verifies the scoring files on each report. Choose **Check for updates** to refresh approvals. A pending build cannot run desktop scoring. Deprecated builds still work. Replace revoked files with a supported release.
+Signed compatibility list revision 1.
 
-The optional developer marker enables in-game inspection features and makes BiS developer functions available to all addons. Desktop scoring works independently of this marker.
+The app verifies the bundled gear files before scoring. Look for **Desktop scoring ready** under Dungeon Trace on the dashboard. Hover over the status for details. Press **F5** to check for updates.
 
-BiS 1.20.0 combines the Stratholme wings. Dungeon Trace has no banner for that combined entry. Use 1.22.0 for separate banners.
+Pending and revoked builds cannot score desktop reports. Deprecated builds still work. If verification fails, update the app and Dungeon Trace.
