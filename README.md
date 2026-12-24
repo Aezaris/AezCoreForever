@@ -10,26 +10,18 @@ A Windows app from **AezCore** for managing [Alt Trace](https://github.com/Aezar
 
 Open Hit Trace with `/ht`, Alt Trace with `/at` or `/alttrace`, Dungeon Trace with `/dt` and Trinket Trace with `/tt`. Alt Trace uses one package for installs and updates. Existing Alt Trace settings carry over.
 
-Update to AezCore Forever 2.0 before installing Dungeon Trace. If you used LFGTrace, remove the old `LFGTrace` folder from AddOns first. The new dashboard uses its own settings and history.
+For Dungeon Trace, update AezCore Forever to **2.2.0** or later first. **Dungeon Trace 1.3.0** includes **Aez BiS 1.0** in the `DungeonTrace` folder. Party inspections and loot comparisons work in-game even when the app is closed.
 
 ## Optional Dungeon Trace gear reports
 
-With a compatible AezCore Forever build and Dungeon Trace, you can see published equipment, talents and profile age beside the player list. Both options below start off and work independently.
+On the app dashboard, look for **Aez BiS 1.0 · Desktop scoring ready** under Dungeon Trace. Hover over that line for the verification details. You can view published equipment, talents and profile age beside the player list. Both options below start off and work independently.
 
 - **One-click overlay** — Enable **One-click Gear report overlay** in the app and **One-click Gear report** in Dungeon Trace Settings. Leave the app in the tray and run WoW in windowed or borderless mode. Choose a player in Finder or Whispers and click **Gear report**. Close the report before changing players or tabs.
 - **Clipboard import** — Enable **Dungeon Trace Armory clipboard import** in the app. Shift-click **Gear report** and press Ctrl+C. When the report is ready, press Ctrl+V in the same WoW field to import it for Compare. Clipboard history or sync may retain the copied data.
 
-**Each overlay request saves a full JPEG screenshot, including visible chat, in your Forever Screenshots folder.** The app checks new screenshots locally for requests. Screenshots stay on your PC. The app sends the requested character name and region to Blizzard’s public Forever Armory and retrieves icons for the overlay.
+**Each overlay request saves a full screenshot, including visible chat, in your Forever Screenshots folder.** The overlay requires JPEG screenshots. The app checks new screenshots locally for requests. Screenshots stay on your PC. The app sends the requested character name and region to Blizzard’s public Forever Armory and retrieves icons for the overlay.
 
-[Verified Forever Leveling BiS releases](BiS.md) provide item levels and benchmark estimates from base gear. Published gear can be outdated and the talent profile is inferred. Check live gear in Party after inviting.
-
-## Dungeon Trace and Forever Leveling BiS
-
-AezCore Forever includes the optional developer marker by default when you first install Dungeon Trace. Install Forever Leveling BiS separately to enable BiS progress, dungeon data and loot comparisons.
-
-**The presence of the `ForeverLevelingBiS_Dev` folder exposes Forever Leveling BiS development functions to all addons, even if unchecked in WoW.** The marker contains a single manifest with no executable code.
-
-Clear **Include the Dungeon Trace BiS developer marker** before confirming to skip it. If you change your mind, choose **Add BiS** beside an up-to-date Dungeon Trace or select the checkbox during an update. Existing companion folders stay untouched. See the Dungeon Trace guide for manual installation and removal.
+[Aez BiS](BiS.md) provides item levels and benchmark estimates from base gear. The app estimates a player’s role from published talent points. Published gear can be outdated. Check live gear in Party after inviting.
 
 ## Stay current
 
