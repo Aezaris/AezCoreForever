@@ -10,11 +10,11 @@ A Windows app from **AezCore** for managing [Alt Trace](https://github.com/Aezar
 
 Open Hit Trace with `/ht`, Alt Trace with `/at` or `/alttrace`, Dungeon Trace with `/dt` and Trinket Trace with `/tt`. Alt Trace uses one package for installs and updates. Existing Alt Trace settings carry over.
 
-For Dungeon Trace, update AezCore Forever to **2.2.0** or later first. **Dungeon Trace 1.3.0** includes **Aez BiS 1.0** in the `DungeonTrace` folder. Party inspections and loot comparisons work in-game even when the app is closed.
+For Dungeon Trace, update AezCore Forever to **2.2.1** or later first. **Dungeon Trace 1.4.1** includes **Aez BiS 1.1** in the `DungeonTrace` folder. Party inspections and loot comparisons work in-game even when the app is closed.
 
 ## Optional Dungeon Trace gear reports
 
-On the app dashboard, look for **Aez BiS 1.0 · Desktop scoring ready** under Dungeon Trace. Hover over that line for the verification details. You can view published equipment, talents and profile age beside the player list. Both options below start off and work independently.
+On the app dashboard, look for **Aez BiS 1.1 · Desktop scoring ready** under Dungeon Trace. Hover over that line for the verification details. You can view published equipment, talents and profile age beside the player list. Both options below start off and work independently.
 
 - **One-click overlay** — Enable **One-click Gear report overlay** in the app and **One-click Gear report** in Dungeon Trace Settings. Leave the app in the tray and run WoW in windowed or borderless mode. Choose a player in Finder or Whispers and click **Gear report**. Close the report before changing players or tabs.
 - **Clipboard import** — Enable **Dungeon Trace Armory clipboard import** in the app. Shift-click **Gear report** and press Ctrl+C. When the report is ready, press Ctrl+V in the same WoW field to import it for Compare. Clipboard history or sync may retain the copied data.
