@@ -4,12 +4,13 @@ Dungeon Trace includes Aez BiS. Party inspections and loot comparisons work in-g
 
 Aez BiS | Desktop scoring | Minimum AezCore Forever | Minimum Dungeon Trace
 ---|---|---|---
+1.4 | Supported | 2.2.4 | 1.4.5
 1.3 | Supported | 2.2.3 | 1.4.4
 1.2 | Supported | 2.2.2 | 1.4.2
 1.1 | Supported | 2.2.1 | 1.4.1
 1.0 | Supported | 2.2.0 | 1.3.0
 
-Signed compatibility list revision 4.
+Signed compatibility list revision 5.
 
 The app verifies the bundled gear files before scoring. Look for **Desktop scoring ready** under Dungeon Trace on the dashboard. Hover over the status for details. Press **F5** to check for updates.
 
