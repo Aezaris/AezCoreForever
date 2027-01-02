@@ -1,6 +1,6 @@
 # Aez BiS compatibility
 
-Dungeon Trace includes Aez BiS. Party inspections and loot comparisons work in-game. For desktop gear scores, update [AezCore Forever](https://github.com/Aezaris/AezCoreForever/releases/latest) first, then update [Dungeon Trace](https://github.com/Aezaris/DungeonTrace/releases/latest).
+Dungeon Trace includes Aez BiS. Party inspections and loot comparisons work in-game. For desktop gear scores, update [AezCore Forever](https://github.com/Aezaris/AezCoreReleases#aezcoreforever) first, then update [Dungeon Trace](https://github.com/Aezaris/AezCoreReleases/blob/main/Forever/DungeonTrace/README.md).
 
 Aez BiS | Desktop scoring | Minimum AezCore Forever | Minimum Dungeon Trace
 ---|---|---|---
